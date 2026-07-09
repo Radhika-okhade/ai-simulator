@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive AI Margin Simulator</title>
+    <!-- Tailwind CSS for sleek corporate styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-red {
+            0%, 100% { background-color: rgba(239, 68, 68, 0.2); }
+            50% { background-color: rgba(239, 68, 68, 0.6); }
+        }
+        .crisis-bg {
+            animation: pulse-red 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="border-b border-slate-800 pb-6 mb-8 flex justify-between items-center">
+            <div>
+                <span class="text-blue-400 text-xs font-semibold uppercase tracking-widest">Module 3: AI Economics</span>
+                <h1 class="text-3xl font-bold text-white mt-1">AI Unit Economics Simulator</h1>
+            </div>
+            <div class="bg-slate-800 px-4 py-2 rounded-lg border border-slate-700 text-sm">
+                Status: <span id="global-status" class="font-bold text-green-400">HEALTHY</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Sliders & Controls -->
+            <div class="lg:col-span-1 bg-slate-800 p-6 rounded-2xl border border-slate-700 space-y-6">
+                <h2 class="text-xl font-semibold text-white mb-4 border-b border-slate-700 pb-2">Business & Model Inputs</h2>
+                
+                <!-- Input 1 -->
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-slate-400">Monthly Active Users (MAU)</label>
+                        <span id="val-mau" class="text-sm font-mono text-blue-400 font-bold">50,000</span>
+                    </div>
+                    <input type="range" id="input-mau" min="1000" max="200000" step="1000" value="50000" class="w-full accent-blue-500 bg-slate-700 h-2 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- Input 2 -->
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-slate-400">Monthly Product Retail Price (Per User)</label>
+                        <span id="val-price" class="text-sm font-mono text-blue-400 font-bold">$30</span>
+                    </div>
+                    <input type="range" id="input-price" min="5" max="200" step="5" value="30" class="w-full accent-blue-500 bg-slate-700 h-2 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- Input 3 -->
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-slate-400">AI Queries Per User / Month</label>
+                        <span id="val-queries" class="text-sm font-mono text-blue-400 font-bold">100</span>
+                    </div>
+                    <input type="range" id="input-queries" min="10" max="1000" step="10" value="100" class="w-full accent-blue-500 bg-slate-700 h-2 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- Input 4 -->
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-slate-400">Avg. Tokens Per Query</label>
+                        <span id="val-tokens" class="text-sm font-mono text-blue-400 font-bold">1,500</span>
+                    </div>
+                    <input type="range" id="input-tokens" min="200" max="8000" step="100" value="1500" class="w-full accent-blue-500 bg-slate-700 h-2 rounded-lg cursor-pointer">
+                </div>
+
+                <!-- Input 5 -->
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-slate-400">API Cost Per 1M Tokens</label>
+                        <span id="val-cost" class="text-sm font-mono text-blue-400 font-bold">$5.00</span>
+                    </div>
+                    <input type="range" id="input-cost" min="0.50" max="30.00" step="0.50" value="5.00" class="w-full accent-blue-500 bg-slate-700 h-2 rounded-lg cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Right Column: Outputs & Dynamic Insights -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Dashboard Numbers Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Gross Monthly Revenue</p>
+                        <p id="out-revenue" class="text-2xl font-bold text-white mt-2 font-mono">$1,500,000</p>
+                    </div>
+                    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Total LLM API Cost</p>
+                        <p id="out-cost" class="text-2xl font-bold text-white mt-2 font-mono">$375,000</p>
+                    </div>
+                    <div id="card-margin" class="bg-slate-800 p-5 rounded-xl border border-slate-700 transition-colors duration-300">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Gross Profit Margin</p>
+                        <p id="out-margin" class="text-2xl font-bold text-green-400 mt-2 font-mono">75.0%</p>
+                    </div>
+                </div>
+
+                <!-- Visual Chart Breakdown (Pure CSS/HTML) -->
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">Revenue vs. Compute Cost Breakdown</h3>
+                    <div class="w-full bg-slate-700 h-8 rounded-full overflow-hidden flex">
+                        <div id="bar-profit" class="bg-emerald-500 h-full transition-all duration-300 flex items-center justify-center text-xs font-bold text-slate-900" style="width: 75%;">Profit</div>
+                        <div id="bar-cost" class="bg-rose-500 h-full transition-all duration-300 flex items-center justify-center text-xs font-bold text-white" style="width: 25%;">API Cost</div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Executive Advisory Board Feedback -->
+                <div id="advisory-box" class="p-6 rounded-2xl border transition-all duration-300 bg-slate-800 border-slate-700">
+                    <h3 class="text-lg font-bold text-white mb-2 flex items-center">
+                        <span class="mr-2">💡</span> Strategic Board Advisory
+                    </h3>
+                    <p id="advisory-text" class="text-slate-300 text-sm leading-relaxed">
+                        Your unit economics look strong. Your traditional seat-based pricing model safely absorbs the cost of your AI features. You have high strategic defensive capability.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulator Logic Engine -->
+    <script>
+        function calculateEconomics() {
+            // Get values from sliders
+            const mau = parseFloat(document.getElementById('input-mau').value);
+            const price = parseFloat(document.getElementById('input-price').value);
+            const queries = parseFloat(document.getElementById('input-queries').value);
+            const tokens = parseFloat(document.getElementById('input-tokens').value);
+            const costPerMil = parseFloat(document.getElementById('input-cost').value);
+
+            // Update UI slider labels
+            document.getElementById('val-mau').innerText = mau.toLocaleString();
+            document.getElementById('val-price').innerText = '$' + price;
+            document.getElementById('val-queries').innerText = queries.toLocaleString();
+            document.getElementById('val-tokens').innerText = tokens.toLocaleString();
+            document.getElementById('val-cost').innerText = '$' + costPerMil.toFixed(2);
+
+            // Financial Calculations
+            const grossRevenue = mau * price;
+            const totalTokens = mau * queries * tokens;
+            const totalApiCost = (totalTokens / 1000000) * costPerMil;
+            const grossProfit = grossRevenue - totalApiCost;
+            const marginPercentage = (grossProfit / grossRevenue) * 100;
+
+            // Update UI values
+            document.getElementById('out-revenue').innerText = '$' + grossRevenue.toLocaleString(undefined, {maximumFractionDigits: 0});
+            document.getElementById('out-cost').innerText = '$' + totalApiCost.toLocaleString(undefined, {maximumFractionDigits: 0});
+            
+            const marginElement = document.getElementById('out-margin');
+            marginElement.innerText = marginPercentage.toFixed(1) + '%';
+
+            // Visual UI State Logic & Strategic Board Alerts
+            const globalStatus = document.getElementById('global-status');
+            const cardMargin = document.getElementById('card-margin');
+            const advisoryBox = document.getElementById('advisory-box');
+            const advisoryText = document.getElementById('advisory-text');
+            const barProfit = document.getElementById('bar-profit');
+            const barcost = document.getElementById('bar-cost');
+
+            // Handle standard vs negative/squeezed allocations for visual layout
+            if (marginPercentage <= 0) {
+                barProfit.style.width = '0%';
+                barcost.style.width = '100%';
+                barcost.innerText = "DEFICIT";
+            } else {
+                barProfit.style.width = marginPercentage + '%';
+                barcost.style.width = (100 - marginPercentage) + '%';
+                barProfit.innerText = marginPercentage > 15 ? 'Profit' : '';
+                barcost.innerText = (100 - marginPercentage) > 15 ? 'API Cost' : '';
+            }
+
+            // Margin threshold adjustments
+            if (marginPercentage >= 60) {
+                // Healthy SaaS State
+                globalStatus.innerText = "HEALTHY";
+                globalStatus.className = "font-bold text-green-400";
+                marginElement.className = "text-2xl font-bold text-green-400 mt-2 font-mono";
+                cardMargin.className = "bg-slate-800 p-5 rounded-xl border border-slate-700";
+                advisoryBox.className = "p-6 rounded-2xl border bg-emerald-950/40 border-emerald-800 text-emerald-200";
+                advisoryText.innerText = "Your margins match top-tier SaaS standards. Your user limits protect you against heavy data consumers. Consider adding premium usage tiers to further maximize upside.";
+            } else if (marginPercentage > 0 && marginPercentage < 60) {
+                // Margin Squeeze Warning
+                globalStatus.innerText = "MARGIN SQUEEZE";
+                globalStatus.className = "font-bold text-amber-400";
+                marginElement.className = "text-2xl font-bold text-amber-400 mt-2 font-mono";
+                cardMargin.className = "bg-amber-950/30 p-5 rounded-xl border border-amber-700";
+                advisoryBox.className = "p-6 rounded-2xl border bg-amber-950/40 border-amber-800 text-amber-200";
+                advisoryText.innerText = "WARNING: Compute token overhead is heavily eating your standard margins. Heavy users are currently subsidized by light users. Action Required: Transition from standard seat billing to value-metric or usage-based pricing models.";
+            } else {
+                // Crisis State
+                globalStatus.innerText = "CRITICAL FAILURE";
+                globalStatus.className = "font-bold text-rose-500";
+                marginElement.className = "text-2xl font-bold text-rose-500 mt-2 font-mono";
+                cardMargin.className = "p-5 rounded-xl border border-rose-500 crisis-bg";
+                advisoryBox.className = "p-6 rounded-2xl border bg-rose-950/60 border-rose-800 text-rose-200";
+                advisoryText.innerText = "CRITICAL FAILURE: Your API costs exceed your subscription pricing revenue. You lose cash with every transaction your customers perform. Stop deployment immediately. You must refactor to a smaller open-source model or implement immediate hard token throttling limits.";
+            }
+        }
+
+        // Attach listeners to update calculations dynamically as sliders move
+        document.getElementById('input-mau').addEventListener('input', calculateEconomics);
+        document.getElementById('input-price').addEventListener('input', calculateEconomics);
+        document.getElementById('input-queries').addEventListener('input', calculateEconomics);
+        document.getElementById('input-tokens').addEventListener('input', calculateEconomics);
+        document.getElementById('input-cost').addEventListener('input', calculateEconomics);
+
+        // Initial launch run
+        calculateEconomics();
+    </script>
+</body>
+</html>
